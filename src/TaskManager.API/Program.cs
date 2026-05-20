@@ -15,14 +15,15 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    var isDevelopment = builder.Environment.IsDevelopment();
 
-    if (!string.IsNullOrEmpty(connectionString))
+    if (isDevelopment)
     {
-        options.UseSqlite(connectionString);
+        options.UseSqlite(connectionString?? "Data Source=taskmanager.db");
     }
     else
     {
-        options.UseSqlite("Data Source=taskmanager.db");
+        options.UseSqlite(connectionString);
     }
 });
 
