@@ -31,7 +31,7 @@ public class TaskService : ITaskService
         return await _repository.CreateAsync(task);
     }
 
-    public async Task<TaskItem?> UpdateTaskAsync(TaskItem task)
+    public async Task<TaskItem> UpdateTaskAsync(TaskItem task)
     {
         if (string.IsNullOrEmpty(task.Title))
             throw new ValidationException("Title is required.");
