@@ -31,16 +31,25 @@ tests/
 | Integration Testing | WebApplicationFactory + InMemory Database + FluentAssertions |
 | CI/CD | GitHub Actions |
 | Cloud | Azure App Service |
+| Authentication | JWT Bearer |
 
 ## 🚀 API Endpoints
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | /api/tasks | Get all tasks |
-| GET | /api/tasks/{id} | Get task by ID |
-| POST | /api/tasks | Create a new task |
-| PUT | /api/tasks/{id} | Update a task |
-| DELETE | /api/tasks/{id} | Delete a task |
+### Authentication
+
+| Method | Endpoint | Description | Auth Required |
+|--------|----------|-------------|---------------|
+| POST | /api/auth/login | Login and get token | ❌ |
+
+### Tasks
+
+| Method | Endpoint | Description | Auth Required |
+|--------|----------|-------------|---------------|
+| GET | /api/tasks | Get all tasks | ✅ |
+| GET | /api/tasks/{id} | Get task by ID | ✅ |
+| POST | /api/tasks | Create a new task | ✅ |
+| PUT | /api/tasks/{id} | Update a task | ✅ |
+| DELETE | /api/tasks/{id} | Delete a task | ✅ |
 
 ## 🚨 Error Handling
 
@@ -57,6 +66,7 @@ All errors return a consistent JSON format:
 | Status Code | Situation |
 |-------------|-----------|
 | 400 | Validation error (e.g. missing title) |
+| 401 | Unauthorized (invalid credentials or missing token) |
 | 404 | Resource not found |
 | 500 | Unexpected server error |
 
