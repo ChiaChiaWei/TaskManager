@@ -40,6 +40,14 @@ public class ExceptionHandlingMiddleware
                 HttpStatusCode.BadRequest, 
                 ex.Message);
         }
+        catch (UnauthorizedAccessException ex)
+        {
+            _logger.LogWarning(ex.Message);
+            await HandleExceptionAsync(
+                context, 
+                HttpStatusCode.Unauthorized, 
+                ex.Message);
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Unexpected error occurred.");
