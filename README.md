@@ -70,6 +70,26 @@ All errors return a consistent JSON format:
 | 404 | Resource not found |
 | 500 | Unexpected server error |
 
+## 🔐 Authentication
+
+This API uses JWT Bearer authentication.
+
+1. Login to get a token:
+
+```json
+POST /api/auth/login
+{
+  "username": "your-username",
+  "password": "your-password"
+}
+```
+
+2. Use the token in subsequent requests:
+
+```
+Authorization: Bearer <your-token>
+```
+
 ## ⚙️ CI/CD Pipeline
 
 ```
