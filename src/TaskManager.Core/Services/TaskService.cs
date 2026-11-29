@@ -13,8 +13,8 @@ public class TaskService : ITaskService
         _repository = repository;
     }
 
-    public Task<IEnumerable<TaskItem>> GetAllTasksAsync() =>
-        _repository.GetAllAsync();
+    public Task<IEnumerable<TaskItem>> GetAllTasksAsync(bool? isCompleted) =>
+        _repository.GetAllAsync(isCompleted);
 
     public async Task<TaskItem> GetTaskByIdAsync(int id) 
     {

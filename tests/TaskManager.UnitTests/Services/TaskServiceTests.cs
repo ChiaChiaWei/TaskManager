@@ -19,22 +19,37 @@ public class TaskServiceTests
     }
 
     #region GetAllTasksAsync
-    [Fact]
-    public async Task GetAllTasksAsync_ShouldReturnAllTasks()
+    [Theory]
+    [InlineData(null)]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task GetAllTasksAsync_ShouldPassFilterToRepository(bool? isCompleted)
     {
         // Arrange
         var tasks = new List<TaskItem>
-    {
-        new() { Id = 1, Title = "Task 1" },
-        new() { Id = 2, Title = "Task 2" }
-    };
-        _mockRepo.Setup(r => r.GetAllAsync()).ReturnsAsync(tasks);
+        {
+            new() { Id = 1, Title = "Completed", IsCompleted = true},
+            new() { Id = 2, Title = "InCompleted", IsCompleted = false}
+        };
+        
+        var expectedTasks = isCompleted.HasValue
+        ? tasks.Where(t => t.IsCompleted == isCompleted)
+        : tasks;
+        
+        _mockRepo
+        .Setup(r => r.GetAllAsync(isCompleted))
+        .ReturnsAsync(expectedTasks);
 
         // Act
-        var result = await _taskService.GetAllTasksAsync();
+        var result = await _taskService.GetAllTasksAsync(isCompleted);
 
         // Assert
-        result.Should().HaveCount(2);
+        result.Should().BeEquivalentTo(expectedTasks);
+
+        _mockRepo.Verify(
+            r => r.GetAllAsync(isCompleted),
+            Times.Once
+        );
     }
     #endregion
 
