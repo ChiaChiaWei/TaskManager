@@ -2,8 +2,11 @@
 
 A RESTful API for task management built with .NET 10, following Clean Architecture principles.
 
-## 🌐 Live Demo
-https://taskmanager-api-chwk-d3hkefcac2g4bfcy.eastasia-01.azurewebsites.net/api/tasks
+## 🌐 Production API
+
+HTTPS Base URL: `https://<your-app-name>.azurewebsites.net`
+
+All Tasks endpoints (`/api/tasks` and `/api/tasks/{id}`) require a valid JWT bearer token. Use `POST /api/auth/login` to obtain a token before sending task requests.
 
 ## 🏗️ Architecture
 This project follows Clean Architecture with three layers:
@@ -102,6 +105,48 @@ POST /api/auth/login
 Authorization: Bearer <your-token>
 ```
 
+## 📮 Testing with Postman
+
+### Environment Variables
+
+Create two Postman environments, `Local` and `Production`, with the following variables:
+
+| Variable | Local | Production |
+|----------|-------|------------|
+| `baseUrl` | `http://localhost:5125` | `https://<your-app-name>.azurewebsites.net` |
+| `username` | `<local-username>` | `<production-username>` |
+| `password` | `<local-password>` | `<production-password>` |
+| `token` | Leave empty initially | Leave empty initially |
+
+Replace the placeholders with the credentials configured for each environment. Keep credential and token values local to Postman and do not share or commit them. Select the appropriate environment before sending requests.
+
+### Login and Save the JWT
+
+1. Create a `POST {{baseUrl}}/api/auth/login` request with Authorization set to **No Auth**.
+2. Select **Body → raw → JSON** and enter:
+
+```json
+{
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+```
+
+3. Under **Scripts → Post-response**, add the following script to save the JWT automatically in the active environment:
+
+```javascript
+if (pm.response.code === 200) {
+    const response = pm.response.json();
+    pm.environment.set("token", response.token);
+} else {
+    pm.environment.unset("token");
+}
+```
+
+4. Send the login request. For subsequent Tasks requests (for example, `GET {{baseUrl}}/api/tasks`), select **Authorization → Bearer Token** and enter `{{token}}`.
+
+Tokens expire after one hour. Run the login request again when the token expires.
+
 ## ⚙️ CI/CD Pipeline
 
 ```
@@ -112,6 +157,45 @@ Merge to main → Build & Test → Deploy to Azure
 
 Pushes to `main` or `develop`, and pull requests targeting either branch, trigger automated builds, unit tests, and integration tests.
 A push to `main` deploys to Azure App Service after the build and tests pass.
+
+## ☁️ Azure App Service Configuration
+
+In the Azure portal, open the App Service and go to **Settings → Environment variables**. Configure the JWT settings and the database connection in their respective tabs.
+
+### App Settings
+
+Add the following entries under **App settings**:
+
+| Name | Value |
+|------|-------|
+| `ASPNETCORE_ENVIRONMENT` | `Production` |
+| `Jwt__Issuer` | `<jwt-issuer>` |
+| `Jwt__Audience` | `<jwt-audience>` |
+| `Jwt__Key` | `<secret-signing-key>` |
+| `Jwt__Username` | `<production-username>` |
+| `Jwt__Password` | `<production-password>` |
+
+The double underscore (`__`) maps to nested ASP.NET Core configuration keys, such as `Jwt:Key`. Use a strong, randomly generated signing key of at least 32 bytes for HS256.
+
+### Connection Strings
+
+Add the Azure SQL database connection under **Connection strings**:
+
+| Name | Type | Value |
+|------|------|-------|
+| `DefaultConnection` | SQLAzure | Azure SQL connection string |
+
+Example connection string using placeholders:
+
+```text
+Server=tcp:<sql-server>.database.windows.net,1433;Database=<database-name>;User ID=<sql-username>;Password=<sql-password>;Encrypt=True;TrustServerCertificate=False;
+```
+
+Use `DefaultConnection` as the name. ASP.NET Core reads it through `GetConnectionString("DefaultConnection")` as `ConnectionStrings:DefaultConnection`. Keep production credentials in App Service configuration or Azure Key Vault.
+
+The Production environment uses Azure SQL, while Development uses SQLite. Production does not create the database schema on startup. If the database is new, apply `docs/sql/initial-create-sqlserver.sql` before deploying the API.
+
+Save the settings in Azure App Service to apply the configuration.
 
 ## 🏃 Run Locally
 
