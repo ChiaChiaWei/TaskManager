@@ -26,7 +26,7 @@ tests/
 | Framework | .NET 8 Web API |
 | ORM | Entity Framework Core |
 | Database (Local) | SQLite |
-| Database (Production) | SQLite provider; connection string supplied by deployment configuration |
+| Database (Production) | Azure SQL (EF Core SQL Server provider) |
 | Unit Testing | xUnit + Moq + FluentAssertions |
 | Integration Testing | WebApplicationFactory + InMemory Database + FluentAssertions |
 | CI/CD | GitHub Actions |
@@ -140,7 +140,7 @@ Swagger UI is available in the `Development` environment. The local launch profi
 | Type | Project | Count |
 |------|---------|-------|
 | Unit Tests | TaskManager.UnitTests | 10 tests |
-| Integration Tests | TaskManager.IntegrationTests | 8 tests |
+| Integration Tests | TaskManager.IntegrationTests | 13 tests |
 
 ### Run Tests
 ```bash
