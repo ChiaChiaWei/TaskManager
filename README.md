@@ -1,6 +1,6 @@
 # TaskManager API
 
-A RESTful API for task management built with .NET 8, following Clean Architecture principles.
+A RESTful API for task management built with .NET 10, following Clean Architecture principles.
 
 ## 🌐 Live Demo
 https://taskmanager-api-chwk-d3hkefcac2g4bfcy.eastasia-01.azurewebsites.net/api/tasks
@@ -23,7 +23,7 @@ tests/
 
 | Category | Technology |
 |----------|-----------|
-| Framework | .NET 8 Web API |
+| Framework | .NET 10 Web API |
 | ORM | Entity Framework Core |
 | Database (Local) | SQLite |
 | Database (Production) | Azure SQL (EF Core SQL Server provider) |
@@ -117,8 +117,8 @@ A push to `main` deploys to Azure App Service after the build and tests pass.
 
 ### Prerequisites
 
-- .NET 8 SDK
-- Optional IDE: Visual Studio Code or Visual Studio 2022
+- .NET 10 SDK
+- Optional IDE: Visual Studio Code or Visual Studio 2026
 
 ### Steps
 

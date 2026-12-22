@@ -36,7 +36,7 @@ public class DatabaseIsolationTests
 
         Assert.Equal("Microsoft.EntityFrameworkCore.SqlServer", db.Database.ProviderName);
         Assert.Single(scope.ServiceProvider.GetRequiredService<DbContextOptions<AppDbContext>>()
-            .Extensions.Where(extension => extension.Info.IsDatabaseProvider));
+            .Extensions, extension => extension.Info.IsDatabaseProvider);
     }
 
     private static WebApplicationFactory<Program> CreateProductionFactory(string? connectionString) =>
@@ -61,6 +61,6 @@ public class DatabaseIsolationTests
 
         Assert.Equal("Testing", environment.EnvironmentName);
         Assert.Equal("Microsoft.EntityFrameworkCore.InMemory", db.Database.ProviderName);
-        Assert.Single(options.Extensions.Where(extension => extension.Info.IsDatabaseProvider));
+        Assert.Single(options.Extensions, extension => extension.Info.IsDatabaseProvider);
     }
 }
