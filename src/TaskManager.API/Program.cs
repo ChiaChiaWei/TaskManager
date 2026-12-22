@@ -19,11 +19,17 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
     if (isDevelopment)
     {
-        options.UseSqlite(connectionString?? "Data Source=taskmanager.db");
+        options.UseSqlite(connectionString ?? "Data Source=taskmanager.db");
     }
     else
     {
-        options.UseSqlite(connectionString);
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            throw new InvalidOperationException(
+                "ConnectionStrings:DefaultConnection must be configured for non-Development environments.");
+        }
+
+        options.UseSqlServer(connectionString);
     }
 });
 
@@ -56,11 +62,14 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// create database automatically
+// Resolve options at startup to validate configuration. Only create local development schemas.
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.EnsureCreated();
+    if (app.Environment.IsDevelopment())
+    {
+        db.Database.EnsureCreated();
+    }
 }
 
 // Configure the HTTP request pipeline.

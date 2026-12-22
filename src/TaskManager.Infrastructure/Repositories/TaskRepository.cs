@@ -14,8 +14,17 @@ public class TaskRepository:ITaskRepository
         _context = context;
     }
 
-    public async Task<IEnumerable<TaskItem>> GetAllAsync() =>
-            await _context.Tasks.ToListAsync();
+    public async Task<IEnumerable<TaskItem>> GetAllAsync(bool? isCompleted)
+    {
+        var query = _context.Tasks.AsQueryable();
+
+        if (isCompleted.HasValue)
+        {
+            query = query.Where(task => task.IsCompleted == isCompleted);
+        }
+
+        return await query.ToListAsync();
+    }
 
     public async Task<TaskItem?> GetByIdAsync(int id) =>
         await _context.Tasks.FindAsync(id);

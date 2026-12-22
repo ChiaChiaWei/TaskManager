@@ -17,7 +17,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
 
       - name: Restore dependencies
         run: dotnet restore
@@ -40,28 +40,13 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
 
       - name: Restore dependencies
         run: dotnet restore
 
       - name: Build for production
         run: dotnet publish src/TaskManager.API/TaskManager.API.csproj -c Release -o ./publish
-
-      - name: Set app settings
-        uses: azure/appservice-settings@v1
-        with:
-          app-name: 'taskmanager-api-chwk'
-          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
-          app-settings-json: |
-            [
-              { "name": "ConnectionStrings__DefaultConnection", "value": "${{ secrets.AZURE_SQL_CONNECTION_STRING }}", "slotSetting": false },
-              { "name": "Jwt__Key", "value": "${{ secrets.JWT_KEY }}", "slotSetting": false },
-              { "name": "Jwt__Issuer", "value": "${{ secrets.JWT_ISSUER }}", "slotSetting": false },
-              { "name": "Jwt__Audience", "value": "${{ secrets.JWT_AUDIENCE }}", "slotSetting": false },
-              { "name": "Jwt__Username", "value": "${{ secrets.JWT_USERNAME }}", "slotSetting": false },
-              { "name": "Jwt__Password", "value": "${{ secrets.JWT_PASSWORD }}", "slotSetting": false }
-            ]
 
       - name: Deploy to Azure Web App
         uses: azure/webapps-deploy@v3
