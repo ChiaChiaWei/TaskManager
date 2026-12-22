@@ -18,8 +18,8 @@ public class TasksController:ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetAll() =>
-        Ok(await _taskService.GetAllTasksAsync());
+    public async Task<IActionResult> GetAll([FromQuery] bool? isCompleted = null) =>
+        Ok(await _taskService.GetAllTasksAsync(isCompleted));
 
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id) =>
